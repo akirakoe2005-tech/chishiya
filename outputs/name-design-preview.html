@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Player Name Design Preview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #050505;
+      color: #f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 20% 8%, rgba(236, 72, 153, .18), transparent 28%),
+        radial-gradient(circle at 80% 12%, rgba(132, 204, 22, .18), transparent 30%),
+        radial-gradient(circle at 50% 48%, rgba(14, 165, 233, .18), transparent 35%),
+        linear-gradient(180deg, #050505, #111827 50%, #030303);
+    }
+    main {
+      width: min(1050px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+    .top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: end;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.7rem, 4vw, 3rem);
+    }
+    p {
+      margin: 6px 0 0;
+      color: #cbd5e1;
+    }
+    .price {
+      padding: 10px 16px;
+      border: 1px solid rgba(250, 204, 21, .45);
+      border-radius: 999px;
+      background: rgba(250, 204, 21, .14);
+      color: #fef3c7;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .previewGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+    .tile {
+      display: grid;
+      gap: 12px;
+      justify-items: center;
+      align-content: center;
+      min-height: 250px;
+      padding: 20px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,.08), transparent 55%),
+        rgba(15, 23, 42, .72);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 18px 45px rgba(0,0,0,.34);
+      overflow: hidden;
+    }
+    .nameArt {
+      width: min(100%, 520px);
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 16px rgba(0,0,0,.55));
+    }
+    .label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: min(100%, 520px);
+      color: #e2e8f0;
+      font-weight: 900;
+    }
+    .label span:last-child {
+      color: #fef08a;
+      font-size: .9rem;
+    }
+    .note {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(8, 47, 73, .72);
+      border: 1px solid rgba(125, 211, 252, .25);
+      color: #e0f2fe;
+      font-weight: 750;
+    }
+    @media (max-width: 620px) {
+      body { padding: 14px; }
+      .top { grid-template-columns: 1fr; }
+      .tile { min-height: 205px; padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="top">
+      <div>
+        <h1>Exact Name Design Preview</h1>
+        <p>This preview uses the exact artwork from your picture, including the cute dolls and decorations.</p>
+      </div>
+      <div class="price">Planned shop price: 500 coins each</div>
+    </section>
+
+    <section class="previewGrid">
+      <article class="tile">
+        <img class="nameArt" src="images/name-style-mochi.png" alt="Mochi Mayhem name design">
+        <div class="label"><span>Mochi Dolls</span><span>500 coins</span></div>
+      </article>
+      <article class="tile">
+        <img class="nameArt" src="images/name-style-tiny.png" alt="Tiny Trouble name design">
+        <div class="label"><span>Tiny Pop Dolls</span><span>500 coins</span></div>
+      </article>
+      <article class="tile">
+        <img class="nameArt" src="images/name-style-heal.png" alt="Heal and Steal name design">
+        <div class="label"><span>Heal Buddy Dolls</span><span>500 coins</span></div>
+      </article>
+      <article class="tile">
+        <img class="nameArt" src="images/name-style-body.png" alt="Body Buddies name design">
+        <div class="label"><span>Body Buddy Dolls</span><span>500 coins</span></div>
+      </article>
+      <article class="tile">
+        <img class="nameArt" src="images/name-style-puffy.png" alt="Puffy Pop name design">
+        <div class="label"><span>Puffy Doll Pop</span><span>500 coins</span></div>
+      </article>
+    </section>
+
+    <section class="note">
+      Important: this is an exact artwork preview. To make the actual player name appear inside the same art style, the game needs either fixed image skins like these, or separate transparent doll/decor assets with live text placed between them.
+    </section>
+  </main>
+</body>
+</html>
