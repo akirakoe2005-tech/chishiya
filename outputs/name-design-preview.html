@@ -3,144 +3,176 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Player Name Design Preview</title>
+  <title>Nameplate Overlay Preview</title>
   <style>
     :root {
-      color-scheme: dark;
+      color-scheme: light;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #050505;
-      color: #f8fafc;
+      background: #f7fffb;
+      color: #10201b;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
-      padding: 24px;
+      padding: 18px;
       background:
-        radial-gradient(circle at 20% 8%, rgba(236, 72, 153, .18), transparent 28%),
-        radial-gradient(circle at 80% 12%, rgba(132, 204, 22, .18), transparent 30%),
-        radial-gradient(circle at 50% 48%, rgba(14, 165, 233, .18), transparent 35%),
-        linear-gradient(180deg, #050505, #111827 50%, #030303);
+        radial-gradient(circle at 16% 10%, #ffe4f1 0 18%, transparent 31%),
+        radial-gradient(circle at 84% 8%, #dbf7ff 0 20%, transparent 33%),
+        radial-gradient(circle at 50% 95%, #fff3c4 0 22%, transparent 38%),
+        #f7fffb;
     }
     main {
-      width: min(1050px, 100%);
+      width: min(1280px, 100%);
       margin: 0 auto;
       display: grid;
-      gap: 18px;
-    }
-    .top {
-      display: grid;
-      grid-template-columns: 1fr auto;
       gap: 16px;
-      align-items: end;
     }
     h1 {
       margin: 0;
-      font-size: clamp(1.7rem, 4vw, 3rem);
+      font-size: clamp(1.7rem, 5vw, 3rem);
     }
     p {
-      margin: 6px 0 0;
-      color: #cbd5e1;
-    }
-    .price {
-      padding: 10px 16px;
-      border: 1px solid rgba(250, 204, 21, .45);
-      border-radius: 999px;
-      background: rgba(250, 204, 21, .14);
-      color: #fef3c7;
-      font-weight: 900;
-      white-space: nowrap;
-    }
-    .previewGrid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 18px;
-    }
-    .tile {
-      display: grid;
-      gap: 12px;
-      justify-items: center;
-      align-content: center;
-      min-height: 250px;
-      padding: 20px;
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 18px;
-      background:
-        radial-gradient(circle at 50% 50%, rgba(255,255,255,.08), transparent 55%),
-        rgba(15, 23, 42, .72);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 18px 45px rgba(0,0,0,.34);
-      overflow: hidden;
-    }
-    .nameArt {
-      width: min(100%, 520px);
-      height: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 12px 16px rgba(0,0,0,.55));
-    }
-    .label {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      width: min(100%, 520px);
-      color: #e2e8f0;
-      font-weight: 900;
-    }
-    .label span:last-child {
-      color: #fef08a;
-      font-size: .9rem;
-    }
-    .note {
-      padding: 14px 16px;
-      border-radius: 14px;
-      background: rgba(8, 47, 73, .72);
-      border: 1px solid rgba(125, 211, 252, .25);
-      color: #e0f2fe;
+      margin: 5px 0 0;
+      color: #48615a;
       font-weight: 750;
     }
-    @media (max-width: 620px) {
-      body { padding: 14px; }
-      .top { grid-template-columns: 1fr; }
-      .tile { min-height: 205px; padding: 14px; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid #d8e7df;
+      border-radius: 12px;
+      background: rgba(255,255,255,.86);
+      box-shadow: 0 10px 24px rgba(38, 78, 89, .12);
+    }
+    .controls label {
+      font-weight: 900;
+    }
+    input {
+      min-width: min(100%, 320px);
+      padding: 11px 12px;
+      border: 1px solid #b9d2c8;
+      border-radius: 8px;
+      font: inherit;
+      font-weight: 800;
+      background: white;
+    }
+    .sheetFrame {
+      position: relative;
+      width: min(1280px, 100%);
+      aspect-ratio: 1280 / 853;
+      border-radius: 14px;
+      overflow: hidden;
+      background: white;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, .2);
+    }
+    .sheetFrame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      user-select: none;
+      pointer-events: none;
+    }
+    .player-name {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      font-family: "Fredoka", "Baloo 2", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+      font-weight: 950;
+      font-size: clamp(18px, 2.5vw, 34px);
+      line-height: 1;
+      -webkit-text-stroke: clamp(4px, .55vw, 8px) #fff;
+      paint-order: stroke fill;
+      text-shadow: 0 2px 8px rgba(0,0,0,.25);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      user-select: none;
+      pointer-events: none;
+      letter-spacing: 0;
+    }
+    .hello-kitty { left: 25.4%; top: 28.2%; width: 24%; color: #ff4f9a; }
+    .cinnamoroll { left: 24.5%; top: 57.3%; width: 25%; color: #1e8bd2; }
+    .pompompurin { left: 75.9%; top: 60.5%; width: 25%; color: #884713; }
+    .kuromi { left: 25.3%; top: 88.4%; width: 25%; color: #6f2da8; }
+    .pochacco { left: 75.9%; top: 88.3%; width: 25%; color: #17847d; }
+    .melody-demo { left: 75.8%; top: 29.2%; width: 25%; color: #ff4f9a; opacity: .9; }
+    .note {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #ecfeff;
+      color: #155e75;
+      font-weight: 850;
+      border: 1px solid #bae6fd;
+    }
+    @media (max-width: 720px) {
+      body { padding: 10px; }
+      .player-name {
+        -webkit-text-stroke: clamp(2px, .8vw, 5px) #fff;
+        text-shadow: 0 1px 5px rgba(0,0,0,.22);
+      }
     }
   </style>
 </head>
 <body>
   <main>
-    <section class="top">
-      <div>
-        <h1>Exact Name Design Preview</h1>
-        <p>This preview uses the exact artwork from your picture, including the cute dolls and decorations.</p>
-      </div>
-      <div class="price">Planned shop price: 500 coins each</div>
+    <section>
+      <h1>Nameplate Text Overlay Preview</h1>
+      <p>The artwork is unchanged. Only the player name is rendered on top of the blank badge area.</p>
     </section>
 
-    <section class="previewGrid">
-      <article class="tile">
-        <img class="nameArt" src="images/name-style-mochi.png" alt="Mochi Mayhem name design">
-        <div class="label"><span>Mochi Dolls</span><span>500 coins</span></div>
-      </article>
-      <article class="tile">
-        <img class="nameArt" src="images/name-style-tiny.png" alt="Tiny Trouble name design">
-        <div class="label"><span>Tiny Pop Dolls</span><span>500 coins</span></div>
-      </article>
-      <article class="tile">
-        <img class="nameArt" src="images/name-style-heal.png" alt="Heal and Steal name design">
-        <div class="label"><span>Heal Buddy Dolls</span><span>500 coins</span></div>
-      </article>
-      <article class="tile">
-        <img class="nameArt" src="images/name-style-body.png" alt="Body Buddies name design">
-        <div class="label"><span>Body Buddy Dolls</span><span>500 coins</span></div>
-      </article>
-      <article class="tile">
-        <img class="nameArt" src="images/name-style-puffy.png" alt="Puffy Pop name design">
-        <div class="label"><span>Puffy Doll Pop</span><span>500 coins</span></div>
-      </article>
+    <section class="controls">
+      <label for="nameInput">Preview name</label>
+      <input id="nameInput" maxlength="16" value="Akira" autocomplete="off">
+      <strong>Shop price later: 500 coins each</strong>
+    </section>
+
+    <section class="sheetFrame" aria-label="Nameplate preview sheet">
+      <img src="images/nameplates-sheet.jpg" alt="Nameplate artwork sheet">
+      <span class="player-name hello-kitty" data-name>Akira</span>
+      <span class="player-name melody-demo" data-name>Akira</span>
+      <span class="player-name cinnamoroll" data-name>Akira</span>
+      <span class="player-name pompompurin" data-name>Akira</span>
+      <span class="player-name kuromi" data-name>Akira</span>
+      <span class="player-name pochacco" data-name>Akira</span>
     </section>
 
     <section class="note">
-      Important: this is an exact artwork preview. To make the actual player name appear inside the same art style, the game needs either fixed image skins like these, or separate transparent doll/decor assets with live text placed between them.
+      I included the pink My Melody badge in this preview because it is on the sheet. If you only want the five listed styles, I will add only Hello Kitty, Cinnamoroll, Pompompurin, Kuromi, and Pochacco to the shop.
     </section>
   </main>
+
+  <script>
+    const input = document.querySelector('#nameInput');
+    const names = Array.from(document.querySelectorAll('[data-name]'));
+
+    function sizeName(el, text) {
+      el.textContent = text || 'Player';
+      el.style.fontSize = '';
+      const max = 34;
+      const min = 18;
+      const length = (text || 'Player').length;
+      let size = length <= 6 ? max : Math.max(min, max - ((length - 6) * 2.4));
+      el.style.fontSize = size + 'px';
+      while (el.scrollWidth > el.clientWidth && size > min) {
+        size -= 1;
+        el.style.fontSize = size + 'px';
+      }
+    }
+
+    function updateNames() {
+      const value = input.value.trim() || 'Player';
+      names.forEach(el => sizeName(el, value));
+    }
+
+    input.addEventListener('input', updateNames);
+    window.addEventListener('resize', updateNames);
+    updateNames();
+  </script>
 </body>
 </html>

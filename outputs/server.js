@@ -10,12 +10,7 @@ const coinBank = new Map();
 const accountSessions = new Map();
 const accountFile = path.join(root, 'accounts.json');
 const shopItems = [
-  { id: 'haha', name: 'Haha Emote', type: 'emote', price: 200, image: 'images/emote-haha.png', description: 'Pop a laughing emote on every player screen for 3 seconds.' },
-  { id: 'name_mochi', name: 'Mochi Dolls Name', type: 'nameStyle', price: 500, image: 'images/name-style-mochi.png', description: 'Shows your player name in a Mochi Dolls style.' },
-  { id: 'name_tiny', name: 'Tiny Pop Dolls Name', type: 'nameStyle', price: 500, image: 'images/name-style-tiny.png', description: 'Shows your player name in a Tiny Pop Dolls style.' },
-  { id: 'name_heal', name: 'Heal Buddy Dolls Name', type: 'nameStyle', price: 500, image: 'images/name-style-heal.png', description: 'Shows your player name in a Heal Buddy Dolls style.' },
-  { id: 'name_body', name: 'Body Buddy Dolls Name', type: 'nameStyle', price: 500, image: 'images/name-style-body.png', description: 'Shows your player name in a Body Buddy Dolls style.' },
-  { id: 'name_puffy', name: 'Puffy Doll Pop Name', type: 'nameStyle', price: 500, image: 'images/name-style-puffy.png', description: 'Shows your player name in a Puffy Doll Pop style.' }
+  { id: 'haha', name: 'Haha Emote', type: 'emote', price: 200, image: 'images/emote-haha.png', description: 'Pop a laughing emote on every player screen for 3 seconds.' }
 ];
 const colors = ['red', 'blue', 'green', 'yellow'];
 const TURN_MS = 60000;
@@ -44,7 +39,6 @@ function mergeAccountBackup(account, backup) {
   const validItems = new Set(shopItems.map(item => item.id));
   account.owned = Array.from(new Set([...(account.owned || []), ...((backup.owned || []).filter(id => validItems.has(id)))]));
   account.equippedEmotes = Array.from(new Set([...(account.equippedEmotes || []), ...((backup.equippedEmotes || []).filter(id => account.owned.includes(id)))])).slice(0, 5);
-  if (backup.equippedNameStyle && account.owned.includes(backup.equippedNameStyle)) account.equippedNameStyle = backup.equippedNameStyle;
   account.coins = Math.max(account.coins || 0, Number(backup.coins) || 0);
 }
 function requireAccount(token) {
@@ -53,7 +47,6 @@ function requireAccount(token) {
   const account = accountDb.accounts[id];
   account.owned = account.owned || [];
   account.equippedEmotes = account.equippedEmotes || [];
-  account.equippedNameStyle = account.equippedNameStyle || '';
   return accountDb.accounts[id];
 }
 function savePlayerCoins(id, coins) {
@@ -80,8 +73,7 @@ function signInAccount(email, pin, name, backup) {
       pinHash: hashPin(pin, salt),
       coins: 0,
       owned: [],
-      equippedEmotes: [],
-      equippedNameStyle: ''
+      equippedEmotes: []
     };
     saveAccounts();
   } else if (account.pinHash !== hashPin(pin, account.salt)) {
@@ -95,12 +87,12 @@ function signInAccount(email, pin, name, backup) {
   coinBank.set(id, account.coins || 0);
   const token = crypto.randomBytes(24).toString('hex');
   accountSessions.set(token, id);
-  return { accountToken: token, playerId: id, name: account.name, coins: account.coins || 0, owned: account.owned || [], equippedEmotes: account.equippedEmotes || [], equippedNameStyle: account.equippedNameStyle || '' };
+  return { accountToken: token, playerId: id, name: account.name, coins: account.coins || 0, owned: account.owned || [], equippedEmotes: account.equippedEmotes || [] };
 }
 function shopState(account) {
   account.owned = account.owned || [];
   account.equippedEmotes = account.equippedEmotes || [];
-  return { playerId: account.id, coins: account.coins || 0, owned: account.owned, equippedEmotes: account.equippedEmotes, equippedNameStyle: account.equippedNameStyle || '', emoteReadyAt: account.emoteReadyAt || 0, items: shopItems };
+  return { playerId: account.id, coins: account.coins || 0, owned: account.owned, equippedEmotes: account.equippedEmotes, emoteReadyAt: account.emoteReadyAt || 0, items: shopItems };
 }
 function buyShopItem(token, itemId) {
   const account = requireAccount(token);
@@ -131,23 +123,6 @@ function equipEmote(token, itemId) {
 function unequipEmote(token, itemId) {
   const account = requireAccount(token);
   account.equippedEmotes = (account.equippedEmotes || []).filter(id => id !== itemId);
-  saveAccounts();
-  return shopState(account);
-}
-function equipNameStyle(token, itemId) {
-  const account = requireAccount(token);
-  const item = shopItems.find(x => x.id === itemId && x.type === 'nameStyle');
-  if (!item) throw Error('Name style not found.');
-  if (!(account.owned || []).includes(item.id)) throw Error('Buy this name style first.');
-  account.equippedNameStyle = item.id;
-  rooms.forEach(r => r.players.forEach(p => { if (p.id === account.id) p.nameStyle = account.equippedNameStyle; }));
-  saveAccounts();
-  return shopState(account);
-}
-function unequipNameStyle(token) {
-  const account = requireAccount(token);
-  account.equippedNameStyle = '';
-  rooms.forEach(r => r.players.forEach(p => { if (p.id === account.id) p.nameStyle = ''; }));
   saveAccounts();
   return shopState(account);
 }
@@ -421,7 +396,7 @@ function canTarget(r, actor, card, target, blockedIds = []) {
     if (card.sub === 'steal') return tp !== actor && o.meds < 2 && !ownsOrganColor(actor, orgColor(o));
     if (sc) return tp !== actor && orgColor(o) === sc && !ownsOrganColor(actor, sc);
     if (card.sub === 'quarantine') return !!o.virus && (tp === actor || (actor.trick && !tp.trick));
-    if (card.sub === 'nomedic') return o.meds > 0;
+    if (card.sub === 'nomedic') return tp !== actor && o.meds > 0;
   }
   return true;
 }
@@ -462,6 +437,7 @@ function targets(r, p, card, blockedIds = []) {
     } else
     if (card.sub === 'nomedic') {
       r.players.forEach((pl, pi) => {
+        if (pl === p) return;
         if (blocked.has(pl.id) || isFrozen(pl)) return;
         pl.body.forEach((o, oi) => {
           if (o.meds <= 0) return;
@@ -1161,8 +1137,8 @@ function roomPublic(r, pid) {
     lastActionText: r.lastAction ? r.lastAction.text : '',
     pending: publicPending(r, pid),
     rematch: r.rematch ? { active: !!r.winner, deadline: r.rematch.deadline, count: (r.rematch.votes || []).length, total: r.players.length, joined: (r.rematch.votes || []).includes(pid) } : null,
-    players: r.players.map((p, i) => ({ id: p.id, name: p.name, nameStyle: p.nameStyle || '', coins: p.coins || 0, handCount: p.hand.length, body: p.body, isTurn: i === r.turn, trick: p.trick || 0, freezeSkip: p.freezeSkip || 0 })),
-    me: { id: me.id, name: me.name, nameStyle: me.nameStyle || '', coins: me.coins || 0, hand: me.hand, body: me.body, extraPlays: me.extraPlays || 0, overtimeStarting: !!me.overtimeStarting, secondOpinionAction: !!me.secondOpinionAction, freezeSkip: me.freezeSkip || 0 },
+    players: r.players.map((p, i) => ({ id: p.id, name: p.name, coins: p.coins || 0, handCount: p.hand.length, body: p.body, isTurn: i === r.turn, trick: p.trick || 0, freezeSkip: p.freezeSkip || 0 })),
+    me: { id: me.id, name: me.name, coins: me.coins || 0, hand: me.hand, body: me.body, extraPlays: me.extraPlays || 0, overtimeStarting: !!me.overtimeStarting, secondOpinionAction: !!me.secondOpinionAction, freezeSkip: me.freezeSkip || 0 },
     log: r.log.slice(0, 25)
   };
 }
@@ -1193,7 +1169,7 @@ function playerId(id) {
 function makePlayer(name, id) {
   const savedId = playerId(id);
   const account = accountDb.accounts[savedId];
-  return { id: savedId, name, nameStyle: (account && account.equippedNameStyle) || '', coins: (account && account.coins) || coinBank.get(savedId) || 0, hand: [], body: [] };
+  return { id: savedId, name, coins: (account && account.coins) || coinBank.get(savedId) || 0, hand: [], body: [] };
 }
 function create(name, id) {
   const room = codeRoom(), p = makePlayer(name, id);
@@ -1210,7 +1186,6 @@ function join(room, name, id) {
   if (existing) {
     existing.name = name;
     existing.coins = coinBank.get(savedId) || existing.coins || 0;
-    existing.nameStyle = (accountDb.accounts[savedId] && accountDb.accounts[savedId].equippedNameStyle) || existing.nameStyle || '';
     return { playerId: existing.id };
   }
   if (r.players.length >= 6) throw Error('Room full');
@@ -1241,8 +1216,6 @@ const server = http.createServer(async (req, res) => {
       if (req.url === '/api/buy') return json(res, 200, buyShopItem(b.accountToken, b.itemId));
       if (req.url === '/api/equip-emote') return json(res, 200, equipEmote(b.accountToken, b.itemId));
       if (req.url === '/api/unequip-emote') return json(res, 200, unequipEmote(b.accountToken, b.itemId));
-      if (req.url === '/api/equip-name-style') return json(res, 200, equipNameStyle(b.accountToken, b.itemId));
-      if (req.url === '/api/unequip-name-style') return json(res, 200, unequipNameStyle(b.accountToken));
       if (req.url === '/api/create') { const a = requireAccount(b.accountToken); return json(res, 200, create(a.name, a.id)); }
       if (req.url === '/api/join') { const a = requireAccount(b.accountToken); return json(res, 200, join((b.room || '').toUpperCase(), a.name, a.id)); }
       const r = rooms.get((b.room || '').toUpperCase());
