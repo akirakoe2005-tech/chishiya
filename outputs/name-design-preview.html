@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Nameplate Overlay Preview</title>
+  <title>Nameplate Preview</title>
   <style>
     :root {
       color-scheme: light;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #f7fffb;
+      background: #f6fcff;
       color: #10201b;
     }
     * { box-sizing: border-box; }
@@ -17,13 +17,13 @@
       min-height: 100vh;
       padding: 18px;
       background:
-        radial-gradient(circle at 16% 10%, #ffe4f1 0 18%, transparent 31%),
-        radial-gradient(circle at 84% 8%, #dbf7ff 0 20%, transparent 33%),
-        radial-gradient(circle at 50% 95%, #fff3c4 0 22%, transparent 38%),
-        #f7fffb;
+        radial-gradient(circle at 16% 10%, #dff6ff 0 20%, transparent 34%),
+        radial-gradient(circle at 84% 14%, #ffe4f1 0 20%, transparent 34%),
+        radial-gradient(circle at 50% 95%, #fff3c4 0 24%, transparent 40%),
+        #f6fcff;
     }
     main {
-      width: min(1280px, 100%);
+      width: min(980px, 100%);
       margin: 0 auto;
       display: grid;
       gap: 16px;
@@ -45,7 +45,7 @@
       padding: 12px;
       border: 1px solid #d8e7df;
       border-radius: 12px;
-      background: rgba(255,255,255,.86);
+      background: rgba(255,255,255,.9);
       box-shadow: 0 10px 24px rgba(38, 78, 89, .12);
     }
     .controls label {
@@ -60,33 +60,42 @@
       font-weight: 800;
       background: white;
     }
-    .sheetFrame {
-      position: relative;
-      width: min(1280px, 100%);
-      aspect-ratio: 1280 / 853;
-      border-radius: 14px;
-      overflow: hidden;
-      background: white;
-      box-shadow: 0 16px 36px rgba(15, 23, 42, .2);
+    .previewGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
     }
-    .sheetFrame img {
-      position: absolute;
-      inset: 0;
+    .tile, .gamePreview {
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid #cfe8ee;
+      border-radius: 16px;
+      background: rgba(255,255,255,.9);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, .14);
+    }
+    .nameplate {
+      position: relative;
       width: 100%;
-      height: 100%;
-      object-fit: contain;
-      user-select: none;
-      pointer-events: none;
+      aspect-ratio: 2.68 / 1;
+      justify-self: center;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: contain;
+      filter: drop-shadow(0 9px 11px rgba(15, 23, 42, .18));
     }
     .player-name {
       position: absolute;
+      left: 50%;
+      top: 72%;
       transform: translate(-50%, -50%);
+      width: 68%;
       text-align: center;
       font-family: "Fredoka", "Baloo 2", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
       font-weight: 950;
-      font-size: clamp(18px, 2.5vw, 34px);
+      font-size: clamp(18px, 4.6vw, 34px);
       line-height: 1;
-      -webkit-text-stroke: clamp(4px, .55vw, 8px) #fff;
+      -webkit-text-stroke: clamp(5px, .95vw, 8px) #ffffff;
       paint-order: stroke fill;
       text-shadow: 0 2px 8px rgba(0,0,0,.25);
       white-space: nowrap;
@@ -96,12 +105,54 @@
       pointer-events: none;
       letter-spacing: 0;
     }
-    .hello-kitty { left: 25.4%; top: 28.2%; width: 24%; color: #ff4f9a; }
-    .cinnamoroll { left: 24.5%; top: 57.3%; width: 25%; color: #1e8bd2; }
-    .pompompurin { left: 75.9%; top: 60.5%; width: 25%; color: #884713; }
-    .kuromi { left: 25.3%; top: 88.4%; width: 25%; color: #6f2da8; }
-    .pochacco { left: 75.9%; top: 88.3%; width: 25%; color: #17847d; }
-    .melody-demo { left: 75.8%; top: 29.2%; width: 25%; color: #ff4f9a; opacity: .9; }
+    .cinnamoroll .player-name { color: #1e8bd2; top: 72%; width: 62%; }
+    .pompompurin .player-name { color: #884713; top: 70%; width: 65%; }
+    .hello-kitty .player-name { color: #ff4f9a; top: 72%; width: 66%; }
+    .my-melody .player-name { color: #ff4f9a; top: 72%; width: 66%; }
+    .label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+    }
+    .label span {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #fff7d6;
+      color: #9a5b05;
+      white-space: nowrap;
+    }
+    .gamePreview {
+      border: 3px solid #9bc9c1;
+    }
+    .mockHead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .mockHead .nameplate {
+      width: min(64vw, 230px);
+    }
+    .mockHead .player-name {
+      -webkit-text-stroke: clamp(3px, .7vw, 6px) #fff;
+    }
+    .bodyGrid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(120px, 1fr));
+      gap: 10px;
+    }
+    .organStub {
+      min-height: 120px;
+      border: 1px solid #d4e4de;
+      border-top: 8px solid #3b82f6;
+      border-radius: 8px;
+      padding: 10px;
+      background: linear-gradient(135deg, #f8fffc, #ffffff);
+      color: #64756f;
+      font-weight: 900;
+    }
     .note {
       padding: 12px 14px;
       border-radius: 12px;
@@ -110,11 +161,11 @@
       font-weight: 850;
       border: 1px solid #bae6fd;
     }
-    @media (max-width: 720px) {
+    @media (max-width: 560px) {
       body { padding: 10px; }
+      .tile, .gamePreview { padding: 10px; }
       .player-name {
-        -webkit-text-stroke: clamp(2px, .8vw, 5px) #fff;
-        text-shadow: 0 1px 5px rgba(0,0,0,.22);
+        -webkit-text-stroke: clamp(3px, 1.1vw, 6px) #fff;
       }
     }
   </style>
@@ -122,28 +173,58 @@
 <body>
   <main>
     <section>
-      <h1>Nameplate Text Overlay Preview</h1>
-      <p>The artwork is unchanged. Only the player name is rendered on top of the blank badge area.</p>
+      <h1>Nameplate Preview</h1>
+      <p>Backgrounds removed. Player name is centered on the blank name bar only.</p>
     </section>
 
     <section class="controls">
       <label for="nameInput">Preview name</label>
       <input id="nameInput" maxlength="16" value="Akira" autocomplete="off">
-      <strong>Shop price later: 500 coins each</strong>
+      <strong>Preview only, not in game yet</strong>
     </section>
 
-    <section class="sheetFrame" aria-label="Nameplate preview sheet">
-      <img src="images/nameplates-sheet.jpg" alt="Nameplate artwork sheet">
-      <span class="player-name hello-kitty" data-name>Akira</span>
-      <span class="player-name melody-demo" data-name>Akira</span>
-      <span class="player-name cinnamoroll" data-name>Akira</span>
-      <span class="player-name pompompurin" data-name>Akira</span>
-      <span class="player-name kuromi" data-name>Akira</span>
-      <span class="player-name pochacco" data-name>Akira</span>
+    <section class="gamePreview">
+      <div class="mockHead">
+        <div class="nameplate cinnamoroll" style="background-image:url('images/nameplate-cinnamoroll.png')">
+          <span class="player-name" data-name>Akira</span>
+        </div>
+        <strong>3 cards</strong>
+      </div>
+      <div class="bodyGrid">
+        <div class="organStub">HEALTHY<br>Brain</div>
+        <div class="organStub" style="border-top-color:#22c55e">IMMUNE<br>Stomach</div>
+      </div>
+    </section>
+
+    <section class="previewGrid">
+      <article class="tile">
+        <div class="nameplate cinnamoroll" style="background-image:url('images/nameplate-cinnamoroll.png')">
+          <span class="player-name" data-name>Akira</span>
+        </div>
+        <div class="label"><strong>Cinnamoroll</strong><span>Blue</span></div>
+      </article>
+      <article class="tile">
+        <div class="nameplate pompompurin" style="background-image:url('images/nameplate-pompompurin.png')">
+          <span class="player-name" data-name>Akira</span>
+        </div>
+        <div class="label"><strong>Pompompurin</strong><span>Brown</span></div>
+      </article>
+      <article class="tile">
+        <div class="nameplate hello-kitty" style="background-image:url('images/nameplate-hello-kitty.png')">
+          <span class="player-name" data-name>Akira</span>
+        </div>
+        <div class="label"><strong>Hello Kitty</strong><span>Pink</span></div>
+      </article>
+      <article class="tile">
+        <div class="nameplate my-melody" style="background-image:url('images/nameplate-my-melody.png')">
+          <span class="player-name" data-name>Akira</span>
+        </div>
+        <div class="label"><strong>My Melody</strong><span>Pink</span></div>
+      </article>
     </section>
 
     <section class="note">
-      I included the pink My Melody badge in this preview because it is on the sheet. If you only want the five listed styles, I will add only Hello Kitty, Cinnamoroll, Pompompurin, Kuromi, and Pochacco to the shop.
+      The nameplates are separate transparent PNG files now. I can keep only Cinnamoroll later if that is the first one you want in the shop.
     </section>
   </main>
 
@@ -152,11 +233,11 @@
     const names = Array.from(document.querySelectorAll('[data-name]'));
 
     function sizeName(el, text) {
-      el.textContent = text || 'Player';
-      el.style.fontSize = '';
+      const value = text || 'Player';
+      el.textContent = value;
       const max = 34;
       const min = 18;
-      const length = (text || 'Player').length;
+      const length = value.length;
       let size = length <= 6 ? max : Math.max(min, max - ((length - 6) * 2.4));
       el.style.fontSize = size + 'px';
       while (el.scrollWidth > el.clientWidth && size > min) {

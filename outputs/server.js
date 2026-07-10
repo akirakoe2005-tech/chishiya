@@ -10,7 +10,12 @@ const coinBank = new Map();
 const accountSessions = new Map();
 const accountFile = path.join(root, 'accounts.json');
 const shopItems = [
-  { id: 'haha', name: 'Haha Emote', type: 'emote', price: 200, image: 'images/emote-haha.png', description: 'Pop a laughing emote on every player screen for 3 seconds.' }
+  { id: 'haha', name: 'Haha Emote', type: 'emote', price: 200, image: 'images/emote-haha.png', description: 'Pop a laughing emote on every player screen for 3 seconds.' },
+  { id: 'nameplate-cinnamoroll', name: 'Cinnamoroll Nameplate', type: 'nameplate', price: 300, image: 'images/nameplate-cinnamoroll.png', color: '#1e8bd2', className: 'cinnamoroll', description: 'Show your name on a blue Cinnamoroll badge.' },
+  { id: 'nameplate-pompompurin', name: 'Pompompurin Nameplate', type: 'nameplate', price: 300, image: 'images/nameplate-pompompurin.png', color: '#884713', className: 'pompompurin', description: 'Show your name on a yellow Pompompurin badge.' },
+  { id: 'nameplate-hello-kitty', name: 'Hello Kitty Nameplate', type: 'nameplate', price: 300, image: 'images/nameplate-hello-kitty.png', color: '#ff4f9a', className: 'hello-kitty', description: 'Show your name on a pink Hello Kitty badge.' },
+  { id: 'nameplate-my-melody', name: 'My Melody Nameplate', type: 'nameplate', price: 300, image: 'images/nameplate-my-melody.png', color: '#ff4f9a', className: 'my-melody', description: 'Show your name on a pink My Melody badge.' },
+  { id: 'cosmetic-neon-led', name: 'Neon LED Body Cosmetic', type: 'cosmetic', price: 500, image: 'videos/neon-led-cosmetic.mp4', description: 'Looping neon effect behind your whole player box during the match.' }
 ];
 const colors = ['red', 'blue', 'green', 'yellow'];
 const TURN_MS = 60000;
@@ -39,6 +44,8 @@ function mergeAccountBackup(account, backup) {
   const validItems = new Set(shopItems.map(item => item.id));
   account.owned = Array.from(new Set([...(account.owned || []), ...((backup.owned || []).filter(id => validItems.has(id)))]));
   account.equippedEmotes = Array.from(new Set([...(account.equippedEmotes || []), ...((backup.equippedEmotes || []).filter(id => account.owned.includes(id)))])).slice(0, 5);
+  account.equippedNameplate = account.owned.includes(backup.equippedNameplate) ? backup.equippedNameplate : account.equippedNameplate;
+  account.equippedCosmetic = account.owned.includes(backup.equippedCosmetic) ? backup.equippedCosmetic : account.equippedCosmetic;
   account.coins = Math.max(account.coins || 0, Number(backup.coins) || 0);
 }
 function requireAccount(token) {
@@ -47,6 +54,8 @@ function requireAccount(token) {
   const account = accountDb.accounts[id];
   account.owned = account.owned || [];
   account.equippedEmotes = account.equippedEmotes || [];
+  account.equippedNameplate = account.equippedNameplate || '';
+  account.equippedCosmetic = account.equippedCosmetic || '';
   return accountDb.accounts[id];
 }
 function savePlayerCoins(id, coins) {
@@ -73,7 +82,9 @@ function signInAccount(email, pin, name, backup) {
       pinHash: hashPin(pin, salt),
       coins: 0,
       owned: [],
-      equippedEmotes: []
+      equippedEmotes: [],
+      equippedNameplate: '',
+      equippedCosmetic: ''
     };
     saveAccounts();
   } else if (account.pinHash !== hashPin(pin, account.salt)) {
@@ -87,12 +98,14 @@ function signInAccount(email, pin, name, backup) {
   coinBank.set(id, account.coins || 0);
   const token = crypto.randomBytes(24).toString('hex');
   accountSessions.set(token, id);
-  return { accountToken: token, playerId: id, name: account.name, coins: account.coins || 0, owned: account.owned || [], equippedEmotes: account.equippedEmotes || [] };
+  return { accountToken: token, playerId: id, name: account.name, coins: account.coins || 0, owned: account.owned || [], equippedEmotes: account.equippedEmotes || [], equippedNameplate: account.equippedNameplate || '', equippedCosmetic: account.equippedCosmetic || '' };
 }
 function shopState(account) {
   account.owned = account.owned || [];
   account.equippedEmotes = account.equippedEmotes || [];
-  return { playerId: account.id, coins: account.coins || 0, owned: account.owned, equippedEmotes: account.equippedEmotes, emoteReadyAt: account.emoteReadyAt || 0, items: shopItems };
+  account.equippedNameplate = account.equippedNameplate || '';
+  account.equippedCosmetic = account.equippedCosmetic || '';
+  return { playerId: account.id, coins: account.coins || 0, owned: account.owned, equippedEmotes: account.equippedEmotes, equippedNameplate: account.equippedNameplate, equippedCosmetic: account.equippedCosmetic, emoteReadyAt: account.emoteReadyAt || 0, items: shopItems };
 }
 function buyShopItem(token, itemId) {
   const account = requireAccount(token);
@@ -123,6 +136,40 @@ function equipEmote(token, itemId) {
 function unequipEmote(token, itemId) {
   const account = requireAccount(token);
   account.equippedEmotes = (account.equippedEmotes || []).filter(id => id !== itemId);
+  saveAccounts();
+  return shopState(account);
+}
+function equipNameplate(token, itemId) {
+  const account = requireAccount(token);
+  const item = shopItems.find(x => x.id === itemId && x.type === 'nameplate');
+  if (!item) throw Error('Nameplate not found.');
+  if (!(account.owned || []).includes(item.id)) throw Error('Buy this nameplate first.');
+  account.equippedNameplate = item.id;
+  rooms.forEach(r => r.players.forEach(p => { if (p.id === account.id) p.nameplate = item.id; }));
+  saveAccounts();
+  return shopState(account);
+}
+function unequipNameplate(token) {
+  const account = requireAccount(token);
+  account.equippedNameplate = '';
+  rooms.forEach(r => r.players.forEach(p => { if (p.id === account.id) p.nameplate = ''; }));
+  saveAccounts();
+  return shopState(account);
+}
+function equipCosmetic(token, itemId) {
+  const account = requireAccount(token);
+  const item = shopItems.find(x => x.id === itemId && x.type === 'cosmetic');
+  if (!item) throw Error('Cosmetic not found.');
+  if (!(account.owned || []).includes(item.id)) throw Error('Buy this cosmetic first.');
+  account.equippedCosmetic = item.id;
+  rooms.forEach(r => r.players.forEach(p => { if (p.id === account.id) p.cosmetic = item.id; }));
+  saveAccounts();
+  return shopState(account);
+}
+function unequipCosmetic(token) {
+  const account = requireAccount(token);
+  account.equippedCosmetic = '';
+  rooms.forEach(r => r.players.forEach(p => { if (p.id === account.id) p.cosmetic = ''; }));
   saveAccounts();
   return shopState(account);
 }
@@ -1137,8 +1184,8 @@ function roomPublic(r, pid) {
     lastActionText: r.lastAction ? r.lastAction.text : '',
     pending: publicPending(r, pid),
     rematch: r.rematch ? { active: !!r.winner, deadline: r.rematch.deadline, count: (r.rematch.votes || []).length, total: r.players.length, joined: (r.rematch.votes || []).includes(pid) } : null,
-    players: r.players.map((p, i) => ({ id: p.id, name: p.name, coins: p.coins || 0, handCount: p.hand.length, body: p.body, isTurn: i === r.turn, trick: p.trick || 0, freezeSkip: p.freezeSkip || 0 })),
-    me: { id: me.id, name: me.name, coins: me.coins || 0, hand: me.hand, body: me.body, extraPlays: me.extraPlays || 0, overtimeStarting: !!me.overtimeStarting, secondOpinionAction: !!me.secondOpinionAction, freezeSkip: me.freezeSkip || 0 },
+    players: r.players.map((p, i) => ({ id: p.id, name: p.name, nameplate: p.nameplate || '', cosmetic: p.cosmetic || '', coins: p.coins || 0, handCount: p.hand.length, body: p.body, isTurn: i === r.turn, trick: p.trick || 0, freezeSkip: p.freezeSkip || 0 })),
+    me: { id: me.id, name: me.name, nameplate: me.nameplate || '', cosmetic: me.cosmetic || '', coins: me.coins || 0, hand: me.hand, body: me.body, extraPlays: me.extraPlays || 0, overtimeStarting: !!me.overtimeStarting, secondOpinionAction: !!me.secondOpinionAction, freezeSkip: me.freezeSkip || 0 },
     log: r.log.slice(0, 25)
   };
 }
@@ -1169,7 +1216,7 @@ function playerId(id) {
 function makePlayer(name, id) {
   const savedId = playerId(id);
   const account = accountDb.accounts[savedId];
-  return { id: savedId, name, coins: (account && account.coins) || coinBank.get(savedId) || 0, hand: [], body: [] };
+  return { id: savedId, name, nameplate: (account && account.equippedNameplate) || '', cosmetic: (account && account.equippedCosmetic) || '', coins: (account && account.coins) || coinBank.get(savedId) || 0, hand: [], body: [] };
 }
 function create(name, id) {
   const room = codeRoom(), p = makePlayer(name, id);
@@ -1185,6 +1232,8 @@ function join(room, name, id) {
   const existing = r.players.find(p => p.id === savedId);
   if (existing) {
     existing.name = name;
+    existing.nameplate = (accountDb.accounts[savedId] && accountDb.accounts[savedId].equippedNameplate) || existing.nameplate || '';
+    existing.cosmetic = (accountDb.accounts[savedId] && accountDb.accounts[savedId].equippedCosmetic) || existing.cosmetic || '';
     existing.coins = coinBank.get(savedId) || existing.coins || 0;
     return { playerId: existing.id };
   }
@@ -1216,6 +1265,10 @@ const server = http.createServer(async (req, res) => {
       if (req.url === '/api/buy') return json(res, 200, buyShopItem(b.accountToken, b.itemId));
       if (req.url === '/api/equip-emote') return json(res, 200, equipEmote(b.accountToken, b.itemId));
       if (req.url === '/api/unequip-emote') return json(res, 200, unequipEmote(b.accountToken, b.itemId));
+      if (req.url === '/api/equip-nameplate') return json(res, 200, equipNameplate(b.accountToken, b.itemId));
+      if (req.url === '/api/unequip-nameplate') return json(res, 200, unequipNameplate(b.accountToken));
+      if (req.url === '/api/equip-cosmetic') return json(res, 200, equipCosmetic(b.accountToken, b.itemId));
+      if (req.url === '/api/unequip-cosmetic') return json(res, 200, unequipCosmetic(b.accountToken));
       if (req.url === '/api/create') { const a = requireAccount(b.accountToken); return json(res, 200, create(a.name, a.id)); }
       if (req.url === '/api/join') { const a = requireAccount(b.accountToken); return json(res, 200, join((b.room || '').toUpperCase(), a.name, a.id)); }
       const r = rooms.get((b.room || '').toUpperCase());
