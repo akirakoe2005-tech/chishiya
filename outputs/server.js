@@ -17,6 +17,10 @@ const shopItems = [
   { id: 'nameplate-my-melody', name: 'My Melody Nameplate', type: 'nameplate', price: 300, image: 'images/nameplate-my-melody.png', color: '#ff4f9a', className: 'my-melody', description: 'Show your name on a pink My Melody badge.' },
   { id: 'cosmetic-neon-led', name: 'Neon LED Body Cosmetic', type: 'cosmetic', price: 500, image: 'videos/neon-led-cosmetic.mp4', description: 'Looping neon effect behind your whole player box during the match.' }
 ];
+const redeemCodes = {
+  FAMILY100: { coins: 100, label: 'Family bonus' },
+  BODY500: { coins: 500, label: 'Body Battle bonus' }
+};
 const colors = ['red', 'blue', 'green', 'yellow'];
 const TURN_MS = 60000;
 const VICTORY_MS = 15000;
@@ -56,6 +60,7 @@ function requireAccount(token) {
   account.equippedEmotes = account.equippedEmotes || [];
   account.equippedNameplate = account.equippedNameplate || '';
   account.equippedCosmetic = account.equippedCosmetic || '';
+  account.redeemedCodes = account.redeemedCodes || [];
   return accountDb.accounts[id];
 }
 function savePlayerCoins(id, coins) {
@@ -84,7 +89,8 @@ function signInAccount(email, pin, name, backup) {
       owned: [],
       equippedEmotes: [],
       equippedNameplate: '',
-      equippedCosmetic: ''
+      equippedCosmetic: '',
+      redeemedCodes: []
     };
     saveAccounts();
   } else if (account.pinHash !== hashPin(pin, account.salt)) {
@@ -105,7 +111,23 @@ function shopState(account) {
   account.equippedEmotes = account.equippedEmotes || [];
   account.equippedNameplate = account.equippedNameplate || '';
   account.equippedCosmetic = account.equippedCosmetic || '';
-  return { playerId: account.id, coins: account.coins || 0, owned: account.owned, equippedEmotes: account.equippedEmotes, equippedNameplate: account.equippedNameplate, equippedCosmetic: account.equippedCosmetic, emoteReadyAt: account.emoteReadyAt || 0, items: shopItems };
+  account.redeemedCodes = account.redeemedCodes || [];
+  return { playerId: account.id, coins: account.coins || 0, owned: account.owned, equippedEmotes: account.equippedEmotes, equippedNameplate: account.equippedNameplate, equippedCosmetic: account.equippedCosmetic, redeemedCodes: account.redeemedCodes, emoteReadyAt: account.emoteReadyAt || 0, items: shopItems };
+}
+function redeemCode(token, code) {
+  const account = requireAccount(token);
+  const clean = String(code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  if (!clean) throw Error('Enter a redeem code.');
+  const reward = redeemCodes[clean];
+  if (!reward) throw Error('This redeem code is not valid.');
+  account.redeemedCodes = account.redeemedCodes || [];
+  if (account.redeemedCodes.includes(clean)) throw Error('You already used this code.');
+  account.redeemedCodes.push(clean);
+  account.coins = (account.coins || 0) + reward.coins;
+  savePlayerCoins(account.id, account.coins);
+  rooms.forEach(r => r.players.forEach(p => { if (p.id === account.id) p.coins = account.coins; }));
+  saveAccounts();
+  return Object.assign(shopState(account), { redeemed: { code: clean, coins: reward.coins, label: reward.label || clean } });
 }
 function buyShopItem(token, itemId) {
   const account = requireAccount(token);
@@ -1262,6 +1284,7 @@ const server = http.createServer(async (req, res) => {
       const b = await body(req);
       if (req.url === '/api/account') return json(res, 200, signInAccount(b.email, b.pin, b.name, b.backup));
       if (req.url === '/api/shop') return json(res, 200, shopState(requireAccount(b.accountToken)));
+      if (req.url === '/api/redeem') return json(res, 200, redeemCode(b.accountToken, b.code));
       if (req.url === '/api/buy') return json(res, 200, buyShopItem(b.accountToken, b.itemId));
       if (req.url === '/api/equip-emote') return json(res, 200, equipEmote(b.accountToken, b.itemId));
       if (req.url === '/api/unequip-emote') return json(res, 200, unequipEmote(b.accountToken, b.itemId));
