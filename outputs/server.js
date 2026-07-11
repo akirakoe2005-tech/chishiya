@@ -15,13 +15,14 @@ const shopItems = [
   { id: 'nameplate-pompompurin', name: 'Pompompurin Nameplate', type: 'nameplate', price: 300, image: 'images/nameplate-pompompurin.png', color: '#884713', className: 'pompompurin', description: 'Show your name on a yellow Pompompurin badge.' },
   { id: 'nameplate-hello-kitty', name: 'Hello Kitty Nameplate', type: 'nameplate', price: 300, image: 'images/nameplate-hello-kitty.png', color: '#ff4f9a', className: 'hello-kitty', description: 'Show your name on a pink Hello Kitty badge.' },
   { id: 'nameplate-my-melody', name: 'My Melody Nameplate', type: 'nameplate', price: 300, image: 'images/nameplate-my-melody.png', color: '#ff4f9a', className: 'my-melody', description: 'Show your name on a pink My Melody badge.' },
-  { id: 'cosmetic-neon-led', name: 'Neon LED Body Cosmetic', type: 'cosmetic', price: 500, image: 'videos/neon-led-cosmetic.mp4', description: 'Looping neon effect behind your whole player box during the match.' },
+  { id: 'cosmetic-neon-led', name: 'Neon LED Body Cosmetic', type: 'cosmetic', price: 500, image: 'videos/neon-led-cosmetic.mp4', description: 'Moving neon border around your whole player box during the match.' },
   { id: 'cosmetic-sakura-wallpaper', name: 'Sakura Wallpaper', type: 'cosmetic', price: 500, image: 'images/sakura-wallpaper.png', description: 'Cherry blossom wallpaper behind your whole player box during the match.' },
   { id: 'perk-cartoon-vector', name: 'Cartoon Vector', type: 'perk', price: 300, image: 'images/cartoon-vector-heart.png', description: 'Change your normal organ cards to the Cartoon Vector design.' }
 ];
 const redeemCodes = {
   FAMILY100: { coins: 100, label: 'Family bonus' },
-  BODY500: { coins: 500, label: 'Body Battle bonus' }
+  BODY500: { coins: 500, label: 'Body Battle bonus' },
+  GIFT500: { coins: 500, label: '500 coin gift' }
 };
 const colors = ['red', 'blue', 'green', 'yellow'];
 const TURN_MS = 60000;
@@ -1317,6 +1318,8 @@ const server = http.createServer(async (req, res) => {
       if (req.url === '/api/unequip-nameplate') return json(res, 200, unequipNameplate(b.accountToken));
       if (req.url === '/api/equip-cosmetic') return json(res, 200, equipCosmetic(b.accountToken, b.itemId));
       if (req.url === '/api/unequip-cosmetic') return json(res, 200, unequipCosmetic(b.accountToken));
+      if (req.url === '/api/equip-perk') return json(res, 200, equipPerk(b.accountToken, b.itemId));
+      if (req.url === '/api/unequip-perk') return json(res, 200, unequipPerk(b.accountToken));
       if (req.url === '/api/create') { const a = requireAccount(b.accountToken); return json(res, 200, create(a.name, a.id)); }
       if (req.url === '/api/join') { const a = requireAccount(b.accountToken); return json(res, 200, join((b.room || '').toUpperCase(), a.name, a.id)); }
       const r = rooms.get((b.room || '').toUpperCase());

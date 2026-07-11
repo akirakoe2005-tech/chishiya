@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neon Border Cosmetic Preview</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #16231f;
+      background:
+        radial-gradient(circle at 12% 8%, #a7f3d066, transparent 25rem),
+        radial-gradient(circle at 88% 0%, #67e8f955, transparent 28rem),
+        linear-gradient(135deg, #eef8f4, #f8fbff 55%, #fff7ed);
+      padding: 18px;
+    }
+
+    .app {
+      width: min(1050px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .panel {
+      border: 1px solid #cddbd4;
+      background: #ffffffdf;
+      border-radius: 10px;
+      box-shadow: 0 12px 30px #18352a18;
+      padding: 16px;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    h1, h2, p { margin-top: 0; }
+    h1 { margin-bottom: 5px; font-size: clamp(1.8rem, 4vw, 3rem); }
+    p { color: #64746d; margin-bottom: 0; }
+
+    .price {
+      display: inline-flex;
+      align-items: center;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: #fff7d6;
+      color: #92400e;
+      font-weight: 950;
+      box-shadow: inset 0 0 0 1px #fde68a;
+      white-space: nowrap;
+    }
+
+    .previewWrap {
+      padding: 16px;
+      border-radius: 12px;
+      background: #ffffff99;
+      border: 1px solid #d9e6df;
+    }
+
+    .playerBox {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      min-height: 430px;
+      border-radius: 12px;
+      padding: 18px;
+      background:
+        radial-gradient(circle at 18% 18%, #0f766e44, transparent 20rem),
+        radial-gradient(circle at 70% 70%, #155e7544, transparent 18rem),
+        linear-gradient(135deg, #03121d, #061c29 48%, #07111d);
+      color: #f8feff;
+      box-shadow: 0 14px 34px #0f172a33;
+    }
+
+    .playerBox:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      border-radius: inherit;
+      padding: 5px;
+      background:
+        conic-gradient(
+          from var(--spin, 0deg),
+          #5eead4 0deg,
+          #22d3ee 45deg,
+          #ffffff 70deg,
+          #67e8f9 88deg,
+          #14b8a6 120deg,
+          transparent 155deg,
+          transparent 250deg,
+          #5eead4 315deg,
+          #ffffff 345deg,
+          #5eead4 360deg
+        );
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: borderSpin 2.8s linear infinite;
+      pointer-events: none;
+      filter: drop-shadow(0 0 8px #5eead4) drop-shadow(0 0 18px #22d3ee);
+    }
+
+    .playerBox:after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      z-index: 0;
+      border-radius: 8px;
+      box-shadow:
+        inset 0 0 18px #5eead466,
+        inset 0 0 34px #22d3ee33,
+        0 0 20px #5eead466;
+      pointer-events: none;
+    }
+
+    @property --spin {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 0deg;
+    }
+
+    @keyframes borderSpin {
+      to { --spin: 360deg; }
+    }
+
+    .playerHead, .body, .note {
+      position: relative;
+      z-index: 2;
+    }
+
+    .playerHead {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .playerHead h2 {
+      margin: 0;
+      color: #f8feff;
+      font-size: clamp(1.4rem, 3vw, 2.1rem);
+      text-shadow: 0 2px 8px #000, 0 0 14px #22d3ee;
+    }
+
+    .coinPill {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: #fff7d6;
+      color: #92400e;
+      font-size: 1rem;
+      box-shadow: inset 0 0 0 1px #fde68a;
+      text-shadow: none;
+    }
+
+    .cardsLeft {
+      font-weight: 950;
+      font-size: 1.1rem;
+      text-shadow: 0 2px 8px #000, 0 0 14px #22d3ee;
+    }
+
+    .body {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(126px, 1fr));
+      gap: 10px;
+      min-height: 300px;
+      overflow: hidden;
+      border-radius: 8px;
+      background: #ffffffc8;
+      padding: 10px;
+      backdrop-filter: blur(1px);
+    }
+
+    .organCard {
+      --accent: #8b5cf6;
+      border: 1px solid #d5e3dc;
+      border-top: 9px solid var(--accent);
+      border-radius: 8px;
+      background: #fbfefd;
+      color: #17231f;
+      box-shadow: 0 9px 22px #18352a12;
+      padding: 10px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 8px;
+      overflow: hidden;
+      min-height: 138px;
+    }
+
+    .organCard small {
+      color: #64746d;
+      font-weight: 950;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+    }
+
+    .organCard img {
+      width: 100%;
+      height: 62px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 10px #0002);
+    }
+
+    .organCard b { display: block; font-size: 1.05rem; }
+    .organCard span { color: #53615b; display: block; margin-top: 2px; }
+    .red { --accent: #ef4444; }
+    .blue { --accent: #3b82f6; }
+    .green { --accent: #22c55e; }
+    .yellow { --accent: #f59e0b; }
+
+    .note {
+      margin-top: 12px;
+      color: #cffafe;
+      font-weight: 850;
+      text-shadow: 0 2px 8px #000;
+    }
+
+    @media (max-width: 760px) {
+      body { padding: 10px; }
+      .previewWrap { padding: 10px; }
+      .playerBox { min-height: 390px; padding: 14px; }
+      .body { grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 280px; }
+      .organCard { min-height: 132px; }
+      .organCard img { height: 58px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="panel top">
+      <div>
+        <h1>Neon Border Cosmetic</h1>
+        <p>Preview: the moving glowing line replaces the full player-box border instead of sitting inside the box.</p>
+      </div>
+      <div class="price">500 coins</div>
+    </section>
+
+    <section class="previewWrap">
+      <section class="playerBox">
+        <div class="playerHead">
+          <h2>&gt; Koe <span class="coinPill">100 coins</span></h2>
+          <div class="cardsLeft">0 cards</div>
+        </div>
+
+        <div class="body">
+          <article class="organCard red">
+            <small>Healthy</small>
+            <img src="images/red-organ.png" alt="Heart">
+            <div><b>Heart</b><span>red</span></div>
+          </article>
+          <article class="organCard blue">
+            <small>Vaccinated</small>
+            <img src="images/blue-organ.png" alt="Brain">
+            <div><b>Brain</b><span>blue</span></div>
+          </article>
+          <article class="organCard green">
+            <small>Healthy</small>
+            <img src="images/green-organ.png" alt="Stomach">
+            <div><b>Stomach</b><span>green</span></div>
+          </article>
+          <article class="organCard yellow">
+            <small>Immune</small>
+            <img src="images/yellow-organ.png" alt="Bone">
+            <div><b>Bone</b><span>yellow</span></div>
+          </article>
+        </div>
+
+        <div class="note">Preview only. The glowing animated border follows the whole player box edge.</div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
