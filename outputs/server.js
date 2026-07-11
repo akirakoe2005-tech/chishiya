@@ -17,7 +17,8 @@ const shopItems = [
   { id: 'nameplate-my-melody', name: 'My Melody Nameplate', type: 'nameplate', price: 300, image: 'images/nameplate-my-melody.png', color: '#ff4f9a', className: 'my-melody', description: 'Show your name on a pink My Melody badge.' },
   { id: 'cosmetic-neon-led', name: 'Neon LED Body Cosmetic', type: 'cosmetic', price: 500, image: 'videos/neon-led-cosmetic.mp4', description: 'Moving neon border around your whole player box during the match.' },
   { id: 'cosmetic-sakura-wallpaper', name: 'Sakura Wallpaper', type: 'cosmetic', price: 500, image: 'images/sakura-wallpaper.png', description: 'Cherry blossom wallpaper behind your whole player box during the match.' },
-  { id: 'perk-cartoon-vector', name: 'Cartoon Vector', type: 'perk', price: 300, image: 'images/cartoon-vector-heart.png', description: 'Change your normal organ cards to the Cartoon Vector design.' }
+  { id: 'perk-cartoon-vector', name: 'Cartoon Vector', type: 'perk', price: 300, image: 'images/cartoon-vector-heart.png', description: 'Change your normal organ cards to the Cartoon Vector design.' },
+  { id: 'skin-organ-thief', name: 'Organ Thief Skin', type: 'skin', price: 500, image: 'images/organ-thief-card-skin.png', popupImage: 'images/organ-thief-body-popup.png', description: 'Replaces your Organ Thief card art and flashes the thief effect over the target body box for 4 seconds.' }
 ];
 const redeemCodes = {
   FAMILY100: { coins: 100, label: 'Family bonus' },
@@ -54,6 +55,7 @@ function mergeAccountBackup(account, backup) {
   account.equippedNameplate = account.owned.includes(backup.equippedNameplate) ? backup.equippedNameplate : account.equippedNameplate;
   account.equippedCosmetic = account.owned.includes(backup.equippedCosmetic) ? backup.equippedCosmetic : account.equippedCosmetic;
   account.equippedPerk = account.owned.includes(backup.equippedPerk) ? backup.equippedPerk : account.equippedPerk;
+  account.equippedSkin = account.owned.includes(backup.equippedSkin) ? backup.equippedSkin : account.equippedSkin;
   account.coins = Math.max(account.coins || 0, Number(backup.coins) || 0);
 }
 function requireAccount(token) {
@@ -65,6 +67,7 @@ function requireAccount(token) {
   account.equippedNameplate = account.equippedNameplate || '';
   account.equippedCosmetic = account.equippedCosmetic || '';
   account.equippedPerk = account.equippedPerk || '';
+  account.equippedSkin = account.equippedSkin || '';
   account.redeemedCodes = account.redeemedCodes || [];
   return accountDb.accounts[id];
 }
@@ -96,6 +99,7 @@ function signInAccount(email, pin, name, backup) {
       equippedNameplate: '',
       equippedCosmetic: '',
       equippedPerk: '',
+      equippedSkin: '',
       redeemedCodes: []
     };
     saveAccounts();
@@ -110,7 +114,7 @@ function signInAccount(email, pin, name, backup) {
   coinBank.set(id, account.coins || 0);
   const token = crypto.randomBytes(24).toString('hex');
   accountSessions.set(token, id);
-  return { accountToken: token, playerId: id, name: account.name, coins: account.coins || 0, owned: account.owned || [], equippedEmotes: account.equippedEmotes || [], equippedNameplate: account.equippedNameplate || '', equippedCosmetic: account.equippedCosmetic || '', equippedPerk: account.equippedPerk || '' };
+  return { accountToken: token, playerId: id, name: account.name, coins: account.coins || 0, owned: account.owned || [], equippedEmotes: account.equippedEmotes || [], equippedNameplate: account.equippedNameplate || '', equippedCosmetic: account.equippedCosmetic || '', equippedPerk: account.equippedPerk || '', equippedSkin: account.equippedSkin || '' };
 }
 function shopState(account) {
   account.owned = account.owned || [];
@@ -118,8 +122,9 @@ function shopState(account) {
   account.equippedNameplate = account.equippedNameplate || '';
   account.equippedCosmetic = account.equippedCosmetic || '';
   account.equippedPerk = account.equippedPerk || '';
+  account.equippedSkin = account.equippedSkin || '';
   account.redeemedCodes = account.redeemedCodes || [];
-  return { playerId: account.id, coins: account.coins || 0, owned: account.owned, equippedEmotes: account.equippedEmotes, equippedNameplate: account.equippedNameplate, equippedCosmetic: account.equippedCosmetic, equippedPerk: account.equippedPerk, redeemedCodes: account.redeemedCodes, emoteReadyAt: account.emoteReadyAt || 0, items: shopItems };
+  return { playerId: account.id, coins: account.coins || 0, owned: account.owned, equippedEmotes: account.equippedEmotes, equippedNameplate: account.equippedNameplate, equippedCosmetic: account.equippedCosmetic, equippedPerk: account.equippedPerk, equippedSkin: account.equippedSkin, redeemedCodes: account.redeemedCodes, emoteReadyAt: account.emoteReadyAt || 0, items: shopItems };
 }
 function redeemCode(token, code) {
   const account = requireAccount(token);
@@ -216,6 +221,23 @@ function unequipPerk(token) {
   const account = requireAccount(token);
   account.equippedPerk = '';
   rooms.forEach(r => r.players.forEach(p => { if (p.id === account.id) p.perk = ''; }));
+  saveAccounts();
+  return shopState(account);
+}
+function equipSkin(token, itemId) {
+  const account = requireAccount(token);
+  const item = shopItems.find(x => x.id === itemId && x.type === 'skin');
+  if (!item) throw Error('Skin not found.');
+  if (!(account.owned || []).includes(item.id)) throw Error('Buy this skin first.');
+  account.equippedSkin = item.id;
+  rooms.forEach(r => r.players.forEach(p => { if (p.id === account.id) p.skin = item.id; }));
+  saveAccounts();
+  return shopState(account);
+}
+function unequipSkin(token) {
+  const account = requireAccount(token);
+  account.equippedSkin = '';
+  rooms.forEach(r => r.players.forEach(p => { if (p.id === account.id) p.skin = ''; }));
   saveAccounts();
   return shopState(account);
 }
@@ -976,6 +998,7 @@ function applyCardEffect(r, p, c, target) {
     if (ownsOrganColor(p, orgColor(o))) throw Error('You already have a ' + colorLabel(orgColor(o)) + ' organ');
     detailLog = p.name + ' steals ' + organText(q, o) + ' using ' + cardLabel(c) + '.';
     p.body.push(q.body.splice(target.organ, 1)[0]);
+    if (p.skin === 'skin-organ-thief' && c.sub === 'steal') r.skinEffect = { type: 'organ-thief', targetId: q.id, actorName: p.name, image: 'images/organ-thief-body-popup.png', expires: Date.now() + 4000 };
     rebalanceWildMedicine(p);
     rebalanceWildMedicine(q);
   }
@@ -1135,6 +1158,7 @@ function finishRematch(r) {
   r.discard = [];
   r.quarantine = [];
   r.emote = null;
+  r.skinEffect = null;
   r.turn = 0;
   r.turnDeadline = null;
   r.started = true;
@@ -1224,6 +1248,7 @@ function roomPublic(r, pid) {
     discardCount: r.discard.length,
     quarantineCount: r.quarantine.length,
     emote: r.emote && r.emote.expires > Date.now() ? r.emote : null,
+    skinEffect: r.skinEffect && r.skinEffect.expires > Date.now() ? r.skinEffect : null,
     currentPlayerName: (r.players[r.turn] ? r.players[r.turn].name : '') + (((r.players[r.turn] && r.players[r.turn].extraPlays) || (r.players[r.turn] && r.players[r.turn].overtimeStarting)) ? ' - Overtime' : ((r.players[r.turn] && r.players[r.turn].secondOpinionAction) ? ' - Second Opinion' : '')),
     isHost: r.host === pid,
     canAct: r.started && !r.winner && !r.pending && !isFrozen(me) && r.players[r.turn] && r.players[r.turn].id === pid,
@@ -1231,8 +1256,8 @@ function roomPublic(r, pid) {
     lastActionText: r.lastAction ? r.lastAction.text : '',
     pending: publicPending(r, pid),
     rematch: r.rematch ? { active: !!r.winner, deadline: r.rematch.deadline, count: (r.rematch.votes || []).length, total: r.players.length, joined: (r.rematch.votes || []).includes(pid) } : null,
-    players: r.players.map((p, i) => ({ id: p.id, name: p.name, nameplate: p.nameplate || '', cosmetic: p.cosmetic || '', perk: p.perk || '', coins: p.coins || 0, handCount: p.hand.length, body: p.body, isTurn: i === r.turn, trick: p.trick || 0, freezeSkip: p.freezeSkip || 0 })),
-    me: { id: me.id, name: me.name, nameplate: me.nameplate || '', cosmetic: me.cosmetic || '', perk: me.perk || '', coins: me.coins || 0, hand: me.hand, body: me.body, extraPlays: me.extraPlays || 0, overtimeStarting: !!me.overtimeStarting, secondOpinionAction: !!me.secondOpinionAction, freezeSkip: me.freezeSkip || 0 },
+    players: r.players.map((p, i) => ({ id: p.id, name: p.name, nameplate: p.nameplate || '', cosmetic: p.cosmetic || '', perk: p.perk || '', skin: p.skin || '', coins: p.coins || 0, handCount: p.hand.length, body: p.body, isTurn: i === r.turn, trick: p.trick || 0, freezeSkip: p.freezeSkip || 0 })),
+    me: { id: me.id, name: me.name, nameplate: me.nameplate || '', cosmetic: me.cosmetic || '', perk: me.perk || '', skin: me.skin || '', coins: me.coins || 0, hand: me.hand, body: me.body, extraPlays: me.extraPlays || 0, overtimeStarting: !!me.overtimeStarting, secondOpinionAction: !!me.secondOpinionAction, freezeSkip: me.freezeSkip || 0 },
     log: r.log.slice(0, 25)
   };
 }
@@ -1263,11 +1288,11 @@ function playerId(id) {
 function makePlayer(name, id) {
   const savedId = playerId(id);
   const account = accountDb.accounts[savedId];
-  return { id: savedId, name, nameplate: (account && account.equippedNameplate) || '', cosmetic: (account && account.equippedCosmetic) || '', perk: (account && account.equippedPerk) || '', coins: (account && account.coins) || coinBank.get(savedId) || 0, hand: [], body: [] };
+  return { id: savedId, name, nameplate: (account && account.equippedNameplate) || '', cosmetic: (account && account.equippedCosmetic) || '', perk: (account && account.equippedPerk) || '', skin: (account && account.equippedSkin) || '', coins: (account && account.coins) || coinBank.get(savedId) || 0, hand: [], body: [] };
 }
 function create(name, id) {
   const room = codeRoom(), p = makePlayer(name, id);
-  const r = { room, host: p.id, players: [p], deck: makeDeck(), discard: [], quarantine: [], emote: null, turn: 0, turnDeadline: null, started: false, winner: null, pending: null, rematch: null, lastAction: null, log: ['Room created.'] };
+  const r = { room, host: p.id, players: [p], deck: makeDeck(), discard: [], quarantine: [], emote: null, skinEffect: null, turn: 0, turnDeadline: null, started: false, winner: null, pending: null, rematch: null, lastAction: null, log: ['Room created.'] };
   rooms.set(room, r);
   return { room, playerId: p.id };
 }
@@ -1282,6 +1307,7 @@ function join(room, name, id) {
     existing.nameplate = (accountDb.accounts[savedId] && accountDb.accounts[savedId].equippedNameplate) || existing.nameplate || '';
     existing.cosmetic = (accountDb.accounts[savedId] && accountDb.accounts[savedId].equippedCosmetic) || existing.cosmetic || '';
     existing.perk = (accountDb.accounts[savedId] && accountDb.accounts[savedId].equippedPerk) || existing.perk || '';
+    existing.skin = (accountDb.accounts[savedId] && accountDb.accounts[savedId].equippedSkin) || existing.skin || '';
     existing.coins = coinBank.get(savedId) || existing.coins || 0;
     return { playerId: existing.id };
   }
@@ -1320,6 +1346,8 @@ const server = http.createServer(async (req, res) => {
       if (req.url === '/api/unequip-cosmetic') return json(res, 200, unequipCosmetic(b.accountToken));
       if (req.url === '/api/equip-perk') return json(res, 200, equipPerk(b.accountToken, b.itemId));
       if (req.url === '/api/unequip-perk') return json(res, 200, unequipPerk(b.accountToken));
+      if (req.url === '/api/equip-skin') return json(res, 200, equipSkin(b.accountToken, b.itemId));
+      if (req.url === '/api/unequip-skin') return json(res, 200, unequipSkin(b.accountToken));
       if (req.url === '/api/create') { const a = requireAccount(b.accountToken); return json(res, 200, create(a.name, a.id)); }
       if (req.url === '/api/join') { const a = requireAccount(b.accountToken); return json(res, 200, join((b.room || '').toUpperCase(), a.name, a.id)); }
       const r = rooms.get((b.room || '').toUpperCase());
